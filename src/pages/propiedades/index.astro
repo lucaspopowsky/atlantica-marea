@@ -1,0 +1,344 @@
+---
+import "../../styles/global.css";
+import data from "../../data/properties.json";
+
+const brand = {
+  name: "Atlántica Marea",
+  place: "Aguas Verdes, Buenos Aires",
+  whatsappE164Digits: "5491134621730",
+};
+
+function waLink(text) {
+  const msg = encodeURIComponent(text);
+  return `https://wa.me/${brand.whatsappE164Digits}?text=${msg}`;
+}
+
+const items = Array.isArray(data)
+  ? data
+  : Array.isArray(data?.default)
+    ? data.default
+    : [];
+
+function formatDistanceToBeach(distance) {
+  const n = Number(distance);
+  if (!Number.isFinite(n)) return null;
+  if (n === 0.5) return "A media cuadra del mar";
+  if (n === 1) return "A 1 cuadra del mar";
+  if (n === 3.5) return "A 3,5 cuadras del mar";
+  if (n === 4) return "A 4 cuadras del mar";
+  return `A ${n} cuadras del mar`;
+}
+
+function getBadges(p) {
+  const badges = [];
+
+  const d = Number(p?.distanceToBeach);
+  if (Number.isFinite(d) && d <= 1) badges.push({ text: "🏖 A metros del mar", tone: "sea" });
+  else {
+    const label = formatDistanceToBeach(d);
+    if (label) badges.push({ text: `🌊 ${label}`, tone: "sea" });
+  }
+
+  const cap = Number(p?.capacity);
+  if (Number.isFinite(cap) && cap >= 5) badges.push({ text: "👨‍👩‍👧‍👦 Ideal familias", tone: "sand" });
+
+  if (p?.tag === "Escapada pareja") badges.push({ text: "💑 Ideal parejas", tone: "forest" });
+
+  return badges.slice(0, 3);
+}
+
+function badgeClass(tone) {
+  if (tone === "sea") return "bg-cyan-50 text-cyan-900 ring-cyan-200";
+  if (tone === "forest") return "bg-emerald-50 text-emerald-900 ring-emerald-200";
+  return "bg-amber-50 text-amber-900 ring-amber-200";
+}
+
+// Orden: más cerca del mar primero
+const sorted = [...items].sort((a, b) => {
+  const da = Number(a?.distanceToBeach);
+  const db = Number(b?.distanceToBeach);
+  const aOk = Number.isFinite(da);
+  const bOk = Number.isFinite(db);
+  if (aOk && bOk) return da - db;
+  if (aOk) return -1;
+  if (bOk) return 1;
+  return (a?.name ?? "").localeCompare(b?.name ?? "");
+});
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Propiedades — {brand.name}</title>
+    <meta name="description" content={`Catálogo de propiedades de ${brand.name} en ${brand.place}.`} />
+  </head>
+
+  <body class="bg-[#F6F4EF] text-gray-900">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 backdrop-blur bg-[#F6F4EF]/70 border-b border-black/5">
+      <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2">
+          <span class="inline-flex h-9 w-9 rounded-2xl bg-white soft-ring shadow-sm"></span>
+          <div class="leading-tight">
+            <div class="font-semibold">{brand.name}</div>
+            <div class="text-xs text-gray-600">{brand.place}</div>
+          </div>
+        </a>
+
+        <div class="flex items-center gap-3">
+          <a
+            href="/"
+            class="hidden sm:inline-flex rounded-2xl px-4 py-2 text-sm font-semibold bg-white/80 soft-ring hover:bg-white transition"
+          >
+            ← Volver al inicio
+          </a>
+
+          <a
+            href={waLink("Hola! Me pasás disponibilidad y precios?")}
+            class="rounded-2xl px-4 py-2 text-sm font-semibold bg-cyan-700 text-white hover:bg-cyan-800 transition shadow-sm"
+          >
+            WhatsApp
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-[#E9F2F4] via-[#F6F4EF] to-[#E9F2F4]"></div>
+      <div class="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-cyan-300/25 blur-3xl"></div>
+      <div class="absolute top-24 -right-24 h-96 w-96 rounded-full bg-amber-300/25 blur-3xl"></div>
+      <div class="absolute -bottom-24 left-1/3 h-96 w-96 rounded-full bg-emerald-300/20 blur-3xl"></div>
+
+      <div class="relative mx-auto max-w-6xl px-4 py-12">
+        <div class="flex items-start justify-between gap-6 flex-col md:flex-row">
+          <div>
+            <div class="inline-flex items-center gap-2 rounded-full bg-white/80 soft-ring px-4 py-2 text-xs text-gray-700 shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+              Catálogo de propiedades
+            </div>
+
+            <h1 class="mt-5 text-3xl md:text-5xl font-semibold tracking-tight text-gray-900 font-display">
+              Propiedades en Aguas Verdes
+            </h1>
+            <p class="mt-3 text-gray-700/80">
+              Ordenadas por cercanía a la playa. Entrá a cada una para ver galería y detalles.
+            </p>
+          </div>
+
+          <div class="w-full md:w-auto flex gap-3">
+            <a
+              href={waLink("Hola! Quiero consultar por disponibilidad. Fechas: __/__/__ a __/__/__. Personas: __.")}
+              class="w-full md:w-auto inline-flex justify-center rounded-2xl px-5 py-3 font-semibold bg-cyan-700 text-white hover:bg-cyan-800 transition shadow-sm"
+            >
+              Consultar disponibilidad
+            </a>
+            <a
+              href="/#galeria"
+              class="w-full md:w-auto inline-flex justify-center rounded-2xl px-5 py-3 font-semibold bg-white/80 soft-ring hover:bg-white transition"
+            >
+              Ver Aguas Verdes
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ✅ OLA animada entre hero y grid -->
+      <div class="wave-wrap" aria-hidden="true">
+        <!-- Foam -->
+        <div class="wave-foam">
+          <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="foamGradProps" x1="0" x2="1">
+                <stop offset="0" stop-color="rgba(255,255,255,0.0)" />
+                <stop offset="0.25" stop-color="rgba(255,255,255,0.65)" />
+                <stop offset="0.55" stop-color="rgba(255,255,255,0.35)" />
+                <stop offset="1" stop-color="rgba(255,255,255,0.0)" />
+              </linearGradient>
+            </defs>
+
+            <path
+              fill="none"
+              stroke="url(#foamGradProps)"
+              stroke-width="3"
+              stroke-linecap="round"
+              d="M0,62 C120,58 240,70 360,64 C480,58 600,44 720,50 C840,56 960,76 1080,72 C1200,68 1320,56 1440,60"
+            />
+            <path
+              fill="none"
+              stroke="url(#foamGradProps)"
+              stroke-width="2"
+              stroke-linecap="round"
+              opacity="0.65"
+              d="M0,70 C140,64 280,82 420,74 C560,66 680,52 800,56 C920,60 1040,86 1180,82 C1320,78 1400,70 1440,72"
+            />
+
+            <path
+              fill="none"
+              stroke="url(#foamGradProps)"
+              stroke-width="3"
+              stroke-linecap="round"
+              d="M1440,62 C1560,58 1680,70 1800,64 C1920,58 2040,44 2160,50 C2280,56 2400,76 2520,72 C2640,68 2760,56 2880,60"
+            />
+            <path
+              fill="none"
+              stroke="url(#foamGradProps)"
+              stroke-width="2"
+              stroke-linecap="round"
+              opacity="0.65"
+              d="M1440,70 C1580,64 1720,82 1860,74 C2000,66 2120,52 2240,56 C2360,60 2480,86 2620,82 C2760,78 2840,70 2880,72"
+            />
+          </svg>
+        </div>
+
+        <!-- Back wave -->
+        <div class="wave-back">
+          <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+            <path fill="#DDECEF">
+              <animate
+                attributeName="d"
+                dur="8s"
+                repeatCount="indefinite"
+                values="
+                  M0,60 C160,78 320,38 480,52 C640,66 800,96 960,76 C1120,56 1280,30 1440,42 L1440,110 L0,110 Z;
+                  M0,58 C180,40 360,86 520,70 C680,54 820,38 980,54 C1140,70 1300,92 1440,64 L1440,110 L0,110 Z;
+                  M0,60 C160,78 320,38 480,52 C640,66 800,96 960,76 C1120,56 1280,30 1440,42 L1440,110 L0,110 Z
+                "
+              />
+            </path>
+
+            <path fill="#DDECEF" transform="translate(1440 0)">
+              <animate
+                attributeName="d"
+                dur="8s"
+                repeatCount="indefinite"
+                values="
+                  M0,60 C160,78 320,38 480,52 C640,66 800,96 960,76 C1120,56 1280,30 1440,42 L1440,110 L0,110 Z;
+                  M0,58 C180,40 360,86 520,70 C680,54 820,38 980,54 C1140,70 1300,92 1440,64 L1440,110 L0,110 Z;
+                  M0,60 C160,78 320,38 480,52 C640,66 800,96 960,76 C1120,56 1280,30 1440,42 L1440,110 L0,110 Z
+                "
+              />
+            </path>
+          </svg>
+        </div>
+
+        <!-- Front wave -->
+        <div class="wave-front">
+          <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+            <path fill="#E9F2F4">
+              <animate
+                attributeName="d"
+                dur="6s"
+                repeatCount="indefinite"
+                values="
+                  M0,66 C140,54 280,76 420,70 C560,64 700,44 840,52 C980,60 1120,88 1260,80 C1340,76 1400,70 1440,68 L1440,110 L0,110 Z;
+                  M0,64 C160,86 320,48 460,58 C600,68 740,96 880,76 C1020,56 1180,34 1320,46 C1380,52 1420,58 1440,62 L1440,110 L0,110 Z;
+                  M0,66 C140,54 280,76 420,70 C560,64 700,44 840,52 C980,60 1120,88 1260,80 C1340,76 1400,70 1440,68 L1440,110 L0,110 Z
+                "
+              />
+            </path>
+
+            <path fill="#E9F2F4" transform="translate(1440 0)">
+              <animate
+                attributeName="d"
+                dur="6s"
+                repeatCount="indefinite"
+                values="
+                  M0,66 C140,54 280,76 420,70 C560,64 700,44 840,52 C980,60 1120,88 1260,80 C1340,76 1400,70 1440,68 L1440,110 L0,110 Z;
+                  M0,64 C160,86 320,48 460,58 C600,68 740,96 880,76 C1020,56 1180,34 1320,46 C1380,52 1420,58 1440,62 L1440,110 L0,110 Z;
+                  M0,66 C140,54 280,76 420,70 C560,64 700,44 840,52 C980,60 1120,88 1260,80 C1340,76 1400,70 1440,68 L1440,110 L0,110 Z
+                "
+              />
+            </path>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid -->
+    <section class="bg-[#E9F2F4] border-t border-black/5">
+      <div class="mx-auto max-w-6xl px-4 py-12">
+        <div class="grid md:grid-cols-3 gap-6">
+          {sorted.map((p) => {
+            const badges = getBadges(p);
+            const distLabel = formatDistanceToBeach(p.distanceToBeach);
+
+            return (
+              <article class="group rounded-3xl bg-white soft-ring overflow-hidden hover:-translate-y-1 hover:shadow-xl transition duration-300">
+                <a href={`/propiedades/${p.slug}`} class="block">
+                  <div class="relative aspect-[4/3] overflow-hidden bg-gray-100">
+                    <img
+                      src={p.img ?? "/images/hero-playa.webp"}
+                      alt={p.name}
+                      class="h-full w-full object-cover group-hover:scale-[1.03] transition duration-500"
+                      loading="lazy"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent"></div>
+
+                    {badges.length ? (
+                      <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+                        {badges.map((b) => (
+                          <span class={`text-[11px] rounded-full ring-1 px-3 py-1 shadow-sm ${badgeClass(b.tone)}`}>
+                            {b.text}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div class="p-5">
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="text-xs rounded-full bg-gray-50 soft-ring px-3 py-1 text-gray-700">
+                        {p.tag}
+                      </span>
+                      <span class="text-xs text-gray-500">{p.price ?? "Consultar"}</span>
+                    </div>
+
+                    <h2 class="mt-3 text-lg font-semibold text-gray-900">{p.name}</h2>
+
+                    <div class="mt-2 text-xs text-gray-500">
+                      Hasta <span class="text-gray-900 font-semibold">{p.capacity ?? "-"}</span> personas
+                      {p.rooms ? (
+                        <span>
+                          {" "}
+                          • <span class="text-gray-900 font-semibold">{p.rooms}</span> ambientes
+                        </span>
+                      ) : null}
+                    </div>
+
+                    {distLabel ? <div class="mt-2 text-xs text-gray-500">{distLabel}</div> : null}
+
+                    <div class="mt-4 grid grid-cols-2 gap-3">
+                      <span class="inline-flex justify-center rounded-2xl px-4 py-2 font-semibold bg-white soft-ring text-gray-800">
+                        Ver detalle
+                      </span>
+                      <a
+                        href={waLink(
+                          `Hola! Quiero consultar por ${p.name} 🏡🌊 (hasta ${p.capacity ?? "X"} personas). ¿Tenés disponibilidad para __/__/__ a __/__/__? Gracias!`
+                        )}
+                        class="inline-flex justify-center rounded-2xl px-4 py-2 font-semibold bg-cyan-700 text-white hover:bg-cyan-800 transition"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Consultar
+                      </a>
+                    </div>
+                  </div>
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-black/5">
+      <div class="mx-auto max-w-6xl px-4 py-10 text-sm text-gray-600 flex items-center justify-between">
+        <div>© {new Date().getFullYear()} {brand.name}</div>
+        <a class="hover:text-gray-900 transition" href={waLink("Hola! Quiero consultar por disponibilidad.")}>
+          WhatsApp
+        </a>
+      </div>
+    </footer>
+  </body>
+</html>

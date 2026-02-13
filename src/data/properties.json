@@ -1,0 +1,68 @@
+[
+  {
+    "slug": "duendes-del-mar",
+    "name": "Duendes del Mar",
+    "tag": "Tranquilidad",
+    "price": "Consultar",
+    "capacity": 5,
+    "rooms": 2,
+    "distanceToBeach": 3.5,
+    "petFriendly": false,
+    "features": [
+      "Parrilla",
+      "Estacionamiento",
+      "WiFi",
+      "Zona tranquila"
+    ],
+    "instagramPost": "https://www.instagram.com/p/Cp5jHXdLrOJ/?hl=es&img_index=9",
+    "img": "/images/propiedades/duendes-del-mar/cover.webp"
+  },
+  {
+    "slug": "bosque-y-mar",
+    "name": "Complejo BOSQUE Y MAR",
+    "tag": "Escapada pareja",
+    "price": "Consultar",
+    "capacity": 3,
+    "rooms": 2,
+    "distanceToBeach": 0.5,
+    "petFriendly": false,
+    "features": [
+      "Parrilla",
+      "Estacionamiento",
+      "WiFi",
+      "Al lado del bosque",
+      "Ideal escapada en pareja"
+    ],
+    "instagramPost": "https://www.instagram.com/p/DG6Ax_rOlwI/?hl=es",
+    "img": "/images/propiedades/bosque-y-mar/cover.webp",
+    "gallery": [
+      "/images/propiedades/bosque-y-mar/1.webp",
+      "/images/propiedades/bosque-y-mar/2.webp",
+      "/images/propiedades/bosque-y-mar/3.webp"
+    ]
+  },
+  {
+    "slug": "casa-aqui-no-es",
+    "name": "Casa Aquí no es",
+    "tag": "Familiar / amigos",
+    "price": "Consultar",
+    "capacity": 6,
+    "rooms": 3,
+    "distanceToBeach": 4,
+    "petFriendly": false,
+    "features": [
+      "Parrilla",
+      "Estacionamiento",
+      "WiFi",
+      "Amplio jardín",
+      "Zona tranquila"
+    ],
+    "instagramPost": "https://www.instagram.com/p/DR7AVRaDgLp/?hl=es&img_index=11",
+    "img": "/images/propiedades/casa-aqui-no-es/cover.webp",
+    "gallery": [
+      "/images/propiedades/casa-aqui-no-es/1.webp",
+      "/images/propiedades/casa-aqui-no-es/2.webp",
+      "/images/propiedades/casa-aqui-no-es/3.webp"
+    ]
+  }
+]

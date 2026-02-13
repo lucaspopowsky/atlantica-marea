@@ -1,0 +1,453 @@
+---
+import "../../styles/global.css";
+
+export async function getStaticPaths() {
+  const data = await import("../../data/properties.json");
+
+  const items = Array.isArray(data.default)
+    ? data.default
+    : [];
+
+  return items.map((p) => ({
+    params: { slug: p.slug },
+    props: { property: p },
+  }));
+}
+
+const { property } = Astro.props;
+
+const brand = {
+  name: "Atlántica Marea",
+  place: "Aguas Verdes, Buenos Aires",
+  whatsappE164Digits: "5491134621730",
+  instagramUrl: "https://www.instagram.com/atlanticamarea/?hl=es",
+};
+
+function waLink(text) {
+  const msg = encodeURIComponent(text);
+  return `https://wa.me/${brand.whatsappE164Digits}?text=${msg}`;
+}
+
+function formatDistanceToBeach(distance) {
+  const n = Number(distance);
+  if (!Number.isFinite(n)) return null;
+  if (n === 0.5) return "A media cuadra del mar";
+  if (n === 1) return "A 1 cuadra del mar";
+  if (n === 3.5) return "A 3,5 cuadras del mar";
+  if (n === 4) return "A 4 cuadras del mar";
+  return `A ${n} cuadras del mar`;
+}
+
+const distLabel = formatDistanceToBeach(property?.distanceToBeach);
+
+const waMsg =
+  `Hola! Quiero consultar por ${property?.name ?? "esta propiedad"} 🏡🌊 ` +
+  `(hasta ${property?.capacity ?? "X"} personas). ` +
+  `¿Tenés disponibilidad para __/__/__ a __/__/__? Gracias!`;
+
+const gallery = Array.isArray(property?.gallery) ? property.gallery : [];
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{property?.name} — {brand.name}</title>
+    <meta name="description" content={`Detalles de ${property?.name}. Consultá disponibilidad por WhatsApp.`} />
+  </head>
+
+  <body class="bg-[#F6F4EF] text-gray-900">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 backdrop-blur bg-[#F6F4EF]/70 border-b border-black/5">
+      <div class="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3 text-sm">
+          <a href="/" class="font-semibold hover:opacity-80 transition">{brand.name}</a>
+          <span class="text-gray-400">/</span>
+          <a href="/propiedades" class="text-gray-700 hover:text-gray-900 transition">Propiedades</a>
+          <span class="text-gray-400">/</span>
+          <span class="text-gray-900 font-semibold">{property?.name}</span>
+        </div>
+
+        <a
+          href={waLink(waMsg)}
+          class="rounded-2xl px-4 py-2 text-sm font-semibold bg-cyan-700 text-white hover:bg-cyan-800 transition shadow-sm"
+        >
+          Consultar por WhatsApp
+        </a>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-8 md:py-10">
+      <!-- Back -->
+      <div class="mb-6 flex items-center justify-between">
+        <button
+          id="backBtn"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white ring-1 ring-black/10 text-sm font-medium hover:bg-gray-50 transition"
+          type="button"
+        >
+          ← Volver
+        </button>
+
+        <a
+          href="/propiedades"
+          class="text-sm text-gray-600 hover:text-gray-900 transition hidden sm:inline"
+        >
+          Ver todas las propiedades
+        </a>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-8 items-start">
+        <!-- Media -->
+        <section class="rounded-[2rem] bg-white shadow-sm ring-1 ring-black/5 overflow-hidden">
+          <div class="relative aspect-[16/11] bg-gray-100">
+            <img
+              src={property?.img}
+              alt={property?.name}
+              class="h-full w-full object-cover"
+              loading="eager"
+            />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent"></div>
+          </div>
+
+          <div class="p-4 border-t border-black/5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm text-gray-800 font-semibold">Galería</h2>
+              {gallery.length ? (
+                <p class="text-xs text-gray-500">Click para ampliar • ESC para cerrar</p>
+              ) : (
+                <p class="text-xs text-gray-500">Aún no cargada</p>
+              )}
+            </div>
+
+            {gallery.length ? (
+              <div class="mt-3 grid grid-cols-3 gap-3">
+                {gallery.slice(0, 12).map((g, idx) => (
+                  <button
+                    class="group block text-left"
+                    type="button"
+                    data-gallery-item
+                    data-src={g}
+                    data-idx={idx}
+                    aria-label={`Abrir foto ${idx + 1}`}
+                  >
+                    <div class="rounded-2xl overflow-hidden ring-1 ring-black/5 bg-white aspect-[4/3]">
+                      <img
+                        src={g}
+                        alt={`${property?.name} foto ${idx + 1}`}
+                        class="h-full w-full object-cover group-hover:scale-[1.03] transition duration-300"
+                        loading="lazy"
+                      />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div class="mt-3 rounded-2xl bg-gray-50 ring-1 ring-black/5 p-4 text-sm text-gray-600">
+                Cuando agregues imágenes al JSON en <code class="font-semibold">gallery</code>, aparecen acá.
+              </div>
+            )}
+          </div>
+        </section>
+
+        <!-- Info -->
+        <aside class="rounded-[2rem] bg-white shadow-sm ring-1 ring-black/5 p-6">
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs rounded-full bg-gray-50 ring-1 ring-black/5 px-3 py-1 text-gray-700">
+              {property?.tag}
+            </span>
+            <span class="text-sm text-gray-600">{property?.price ?? "Consultar"}</span>
+          </div>
+
+          <h1 class="mt-3 text-3xl font-semibold">{property?.name}</h1>
+
+          <div class="mt-4 space-y-2 text-sm text-gray-700">
+            <div>
+              Capacidad: <span class="text-gray-900 font-semibold">hasta {property?.capacity}</span> personas
+            </div>
+            <div>
+              Ambientes/Habitaciones: <span class="text-gray-900 font-semibold">{property?.rooms}</span>
+            </div>
+            {distLabel ? (
+              <div>
+                Distancia a la playa: <span class="text-gray-900 font-semibold">{distLabel}</span>
+              </div>
+            ) : null}
+          </div>
+
+          <div class="mt-6">
+            <h2 class="text-lg font-semibold">Características</h2>
+            <ul class="mt-3 space-y-2 text-gray-700">
+              {(property?.features ?? []).map((f) => <li>• {f}</li>)}
+            </ul>
+          </div>
+
+          <div class="mt-6 flex flex-col gap-3">
+            <a
+              href={waLink(waMsg)}
+              class="rounded-2xl px-5 py-3 font-semibold bg-cyan-700 text-white hover:bg-cyan-800 transition text-center shadow-sm"
+            >
+              Consultar disponibilidad
+            </a>
+
+            {property?.instagramPost ? (
+              <a
+                href={property.instagramPost}
+                target="_blank"
+                rel="noreferrer"
+                class="rounded-2xl px-5 py-3 font-semibold bg-white ring-1 ring-black/5 hover:bg-gray-50 transition text-center"
+              >
+                Ver publicación en Instagram
+              </a>
+            ) : (
+              <a
+                href={brand.instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                class="rounded-2xl px-5 py-3 font-semibold bg-white ring-1 ring-black/5 hover:bg-gray-50 transition text-center"
+              >
+                Ver Instagram
+              </a>
+            )}
+
+            <div class="rounded-2xl bg-gray-50 ring-1 ring-black/5 p-4 text-sm text-gray-600">
+              Tip: mandá fechas + cantidad de personas + si viajan con mascota, así te responden más rápido.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ✅ Ola animada separadora (igual que home / propiedades) -->
+    <div class="wave-wrap" aria-hidden="true">
+      <!-- Foam -->
+      <div class="wave-foam">
+        <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="foamGradDetail" x1="0" x2="1">
+              <stop offset="0" stop-color="rgba(255,255,255,0.0)" />
+              <stop offset="0.25" stop-color="rgba(255,255,255,0.65)" />
+              <stop offset="0.55" stop-color="rgba(255,255,255,0.35)" />
+              <stop offset="1" stop-color="rgba(255,255,255,0.0)" />
+            </linearGradient>
+          </defs>
+
+          <path
+            fill="none"
+            stroke="url(#foamGradDetail)"
+            stroke-width="3"
+            stroke-linecap="round"
+            d="M0,62 C120,58 240,70 360,64 C480,58 600,44 720,50 C840,56 960,76 1080,72 C1200,68 1320,56 1440,60"
+          />
+          <path
+            fill="none"
+            stroke="url(#foamGradDetail)"
+            stroke-width="2"
+            stroke-linecap="round"
+            opacity="0.65"
+            d="M0,70 C140,64 280,82 420,74 C560,66 680,52 800,56 C920,60 1040,86 1180,82 C1320,78 1400,70 1440,72"
+          />
+
+          <path
+            fill="none"
+            stroke="url(#foamGradDetail)"
+            stroke-width="3"
+            stroke-linecap="round"
+            d="M1440,62 C1560,58 1680,70 1800,64 C1920,58 2040,44 2160,50 C2280,56 2400,76 2520,72 C2640,68 2760,56 2880,60"
+          />
+          <path
+            fill="none"
+            stroke="url(#foamGradDetail)"
+            stroke-width="2"
+            stroke-linecap="round"
+            opacity="0.65"
+            d="M1440,70 C1580,64 1720,82 1860,74 C2000,66 2120,52 2240,56 C2360,60 2480,86 2620,82 C2760,78 2840,70 2880,72"
+          />
+        </svg>
+      </div>
+
+      <!-- Back wave -->
+      <div class="wave-back">
+        <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+          <path fill="#DDECEF">
+            <animate
+              attributeName="d"
+              dur="8s"
+              repeatCount="indefinite"
+              values="
+                M0,60 C160,78 320,38 480,52 C640,66 800,96 960,76 C1120,56 1280,30 1440,42 L1440,110 L0,110 Z;
+                M0,58 C180,40 360,86 520,70 C680,54 820,38 980,54 C1140,70 1300,92 1440,64 L1440,110 L0,110 Z;
+                M0,60 C160,78 320,38 480,52 C640,66 800,96 960,76 C1120,56 1280,30 1440,42 L1440,110 L0,110 Z
+              "
+            />
+          </path>
+
+          <path fill="#DDECEF" transform="translate(1440 0)">
+            <animate
+              attributeName="d"
+              dur="8s"
+              repeatCount="indefinite"
+              values="
+                M0,60 C160,78 320,38 480,52 C640,66 800,96 960,76 C1120,56 1280,30 1440,42 L1440,110 L0,110 Z;
+                M0,58 C180,40 360,86 520,70 C680,54 820,38 980,54 C1140,70 1300,92 1440,64 L1440,110 L0,110 Z;
+                M0,60 C160,78 320,38 480,52 C640,66 800,96 960,76 C1120,56 1280,30 1440,42 L1440,110 L0,110 Z
+              "
+            />
+          </path>
+        </svg>
+      </div>
+
+      <!-- Front wave -->
+      <div class="wave-front">
+        <svg viewBox="0 0 1440 110" preserveAspectRatio="none">
+          <path fill="#E9F2F4">
+            <animate
+              attributeName="d"
+              dur="6s"
+              repeatCount="indefinite"
+              values="
+                M0,66 C140,54 280,76 420,70 C560,64 700,44 840,52 C980,60 1120,88 1260,80 C1340,76 1400,70 1440,68 L1440,110 L0,110 Z;
+                M0,64 C160,86 320,48 460,58 C600,68 740,96 880,76 C1020,56 1180,34 1320,46 C1380,52 1420,58 1440,62 L1440,110 L0,110 Z;
+                M0,66 C140,54 280,76 420,70 C560,64 700,44 840,52 C980,60 1120,88 1260,80 C1340,76 1400,70 1440,68 L1440,110 L0,110 Z
+              "
+            />
+          </path>
+
+          <path fill="#E9F2F4" transform="translate(1440 0)">
+            <animate
+              attributeName="d"
+              dur="6s"
+              repeatCount="indefinite"
+              values="
+                M0,66 C140,54 280,76 420,70 C560,64 700,44 840,52 C980,60 1120,88 1260,80 C1340,76 1400,70 1440,68 L1440,110 L0,110 Z;
+                M0,64 C160,86 320,48 460,58 C600,68 740,96 880,76 C1020,56 1180,34 1320,46 C1380,52 1420,58 1440,62 L1440,110 L0,110 Z;
+                M0,66 C140,54 280,76 420,70 C560,64 700,44 840,52 C980,60 1120,88 1260,80 C1340,76 1400,70 1440,68 L1440,110 L0,110 Z
+              "
+            />
+          </path>
+        </svg>
+      </div>
+    </div>
+
+    <footer class="border-t border-black/5 bg-[#F6F4EF]">
+      <div class="mx-auto max-w-6xl px-4 py-10 text-sm text-gray-600 flex items-center justify-between">
+        <div>© {new Date().getFullYear()} {brand.name}</div>
+        <a class="hover:text-gray-900 transition" href={waLink("Hola! Quiero consultar por disponibilidad.")}>
+          WhatsApp
+        </a>
+      </div>
+    </footer>
+
+    <!-- Lightbox -->
+    <div
+      id="lightbox"
+      class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 p-4"
+      aria-hidden="true"
+    >
+      <div class="relative w-full max-w-5xl">
+        <button
+          id="lbClose"
+          class="absolute -top-12 right-0 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold hover:bg-white transition"
+          type="button"
+        >
+          ✕ Cerrar
+        </button>
+
+        <button
+          id="lbPrev"
+          class="absolute left-0 top-1/2 -translate-y-1/2 rounded-full bg-white/90 px-3 py-2 text-lg font-semibold hover:bg-white transition"
+          type="button"
+          aria-label="Anterior"
+        >
+          ‹
+        </button>
+
+        <button
+          id="lbNext"
+          class="absolute right-0 top-1/2 -translate-y-1/2 rounded-full bg-white/90 px-3 py-2 text-lg font-semibold hover:bg-white transition"
+          type="button"
+          aria-label="Siguiente"
+        >
+          ›
+        </button>
+
+        <div class="rounded-3xl overflow-hidden bg-black ring-1 ring-white/10">
+          <img id="lbImg" src="" alt="Foto ampliada" class="w-full h-[70vh] object-contain bg-black" />
+        </div>
+
+        <div class="mt-3 flex items-center justify-between text-sm text-white/80">
+          <div id="lbCaption"></div>
+          <div class="hidden sm:block">Teclas: ← → • ESC</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Back button: history.back() si hay historial, sino /propiedades
+      const backBtn = document.getElementById("backBtn");
+      backBtn?.addEventListener("click", () => {
+        if (window.history.length > 1) window.history.back();
+        else window.location.href = "/propiedades";
+      });
+
+      // Lightbox
+      const galleryButtons = Array.from(document.querySelectorAll("[data-gallery-item]"));
+      const lb = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lbImg");
+      const lbClose = document.getElementById("lbClose");
+      const lbPrev = document.getElementById("lbPrev");
+      const lbNext = document.getElementById("lbNext");
+      const lbCaption = document.getElementById("lbCaption");
+
+      let current = 0;
+
+      function openAt(i) {
+        if (!galleryButtons.length) return;
+        current = Math.max(0, Math.min(i, galleryButtons.length - 1));
+        const btn = galleryButtons[current];
+        const src = btn.getAttribute("data-src");
+        const idx = Number(btn.getAttribute("data-idx") || current) + 1;
+
+        lbImg.src = src;
+        lbCaption.textContent = `${idx} / ${galleryButtons.length}`;
+
+        lb.classList.remove("hidden");
+        lb.classList.add("flex");
+        lb.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeLb() {
+        lb.classList.add("hidden");
+        lb.classList.remove("flex");
+        lb.setAttribute("aria-hidden", "true");
+        lbImg.src = "";
+        document.body.style.overflow = "";
+      }
+
+      function prev() { openAt(current - 1); }
+      function next() { openAt(current + 1); }
+
+      galleryButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-idx") || "0");
+          openAt(i);
+        });
+      });
+
+      lbClose?.addEventListener("click", closeLb);
+      lbPrev?.addEventListener("click", prev);
+      lbNext?.addEventListener("click", next);
+
+      lb?.addEventListener("click", (e) => {
+        if (e.target === lb) closeLb();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (lb.classList.contains("hidden")) return;
+        if (e.key === "Escape") closeLb();
+        if (e.key === "ArrowLeft") prev();
+        if (e.key === "ArrowRight") next();
+      });
+    </script>
+  </body>
+</html>
